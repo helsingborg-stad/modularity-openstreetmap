@@ -16,18 +16,18 @@
         @typography([
             'element' => 'h2',
             'variant' => 'h1',
-            'id' => 'osm-' . $place->id . '-title',
+            'id' => 'osm-' . $place->getId() . '-title',
         ])
-            {!! $place->postTitleFiltered !!}
+            {!! $place->getTitle() !!}
         @endtypography
-        @if (!empty($place->callToActionItems['floating']['icon']) && !empty($place->callToActionItems['floating']['wrapper']))
-            @element($place->callToActionItems['floating']['wrapper'] ?? [])
-                @icon($place->callToActionItems['floating']['icon'])
+        @if ($placeData->floatingCallToAction)
+            @element($placeData->floatingCallToAction['wrapper'])
+                @icon($placeData->floatingCallToAction['icon'])
                 @endicon
             @endelement
         @endif
     @endgroup
     @typography([])
-        {!! $place->postContentFiltered !!}
+        {!! $place->getContent() !!}
     @endtypography
 @endelement

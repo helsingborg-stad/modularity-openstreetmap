@@ -3,25 +3,25 @@
     'containerAware' => true,
     'bordered' => true,
     'attributeList' => [
-        'data-js-map-location' => !empty($place->openStreetMapData['pin']) ? json_encode(array_merge($place->openStreetMapData['pin'], ['id' => 'osm-' . $place->id])) : "",
-        'id' => 'osm-' . $place->id,
+        'data-js-map-location' => $placeData->pin !== null ? json_encode(array_merge($placeData->pin, ['id' => 'osm-' . $place->getId()])) : "",
+        'id' => 'osm-' . $place->getId(),
         'tabindex' => '0'
     ]
 ])
 
     @slot('floating')
-        @if (!empty($place->callToActionItems['floating']['icon']) && !empty($place->callToActionItems['floating']['wrapper']))
-            @element($place->callToActionItems['floating']['wrapper'] ?? [])
-                @icon($place->callToActionItems['floating']['icon'])
+        @if ($placeData->floatingCallToAction)
+            @element($placeData->floatingCallToAction['wrapper'])
+                @icon($placeData->floatingCallToAction['icon'])
                 @endicon
             @endelement
         @endif
     @endslot
 @slot('before')
-    @if(!empty($place->images['thumbnail16:9']['src']))
+    @if($thumbnail = $place->getImage(400, 225))
         @image([
-            'src' => $place->images['thumbnail16:9']['src'],
-            'alt' => $place->images['thumbnail16:9']['alt'] ? $place->images['thumbnail16:9']['alt'] : $place->postTitle,
+            'src' => $thumbnail->getUrl(),
+            'alt' => $thumbnail->getAltText() ?: $place->getTitle(),
             'classList' => ['u-width--100']
         ])
         @endimage
@@ -40,7 +40,7 @@
             'element' => 'h2',
             'variant' => 'h3',
         ])
-            {!! $place->postTitle !!}
+            {!! $place->getTitle() !!}
         @endtypography
         @if(!empty($place->getIcon()))
             @element([
@@ -66,7 +66,7 @@
         @endif
     @endgroup
         @tags([
-            'tags' => $place->termsUnlinked,
+            'tags' => $placeData->tags,
             'classList' => ['u-padding__y--2'],
             'format' => true,
             'compress' => 3

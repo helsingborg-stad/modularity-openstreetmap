@@ -11,9 +11,9 @@
     @endicon
 </div>
 
-@if(!empty($place->images['thumbnail16:9']['src']))
+@if($heroImage = $place->getImage(1080))
     @hero([
-            'image' => $place->featuredImage['src'],
+            'image' => $heroImage->getUrl(),
         ])
     @endhero
 @endif
