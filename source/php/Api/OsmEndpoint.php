@@ -19,6 +19,7 @@ use Municipio\Helper\Post;
 use Municipio\Helper\WpService;
 use Municipio\PostObject\CallToActionItems\CallToActionItemsResolver;
 use Municipio\PostObject\PostObjectInterface;
+use Municipio\PostsList\ViewCallableProviders\GetExcerpt;
 use Municipio\PostsList\ViewCallableProviders\GetTagsComponentArguments;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -78,7 +79,7 @@ class OsmEndpoint extends RestApiEndpoint
             GetPlaceInfoList::getPlaceInfoList(...),
             GetPlaceActions::getPlaceActions(...),
             new CallToActionItemsResolver($wpService),
-            new PinFactory($wpService),
+            new PinFactory($wpService, \Closure::fromCallable((new GetExcerpt($wpService))->getCallable())),
         );
     }
 }

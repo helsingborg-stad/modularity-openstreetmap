@@ -23,7 +23,7 @@ class PinFactoryTest extends TestCase
                 'lng' => 12.69,
                 'tooltip' => [
                     'title' => 'Library',
-                    'excerpt' => '',
+                    'excerpt' => 'Excerpt of 7 in 20 words',
                     'url' => 'https://site.example/library/',
                     'directions' => [
                         'url' => 'https://www.google.com/maps/dir/?api=1&destination=56.04,12.69&travelmode=transit',
@@ -33,6 +33,14 @@ class PinFactoryTest extends TestCase
             ],
             $pin
         );
+    }
+
+    #[TestDox('puts the excerpt of the place, trimmed to 20 words, in the tooltip')]
+    public function testPutsTrimmedExcerptInTooltip()
+    {
+        $pin = $this->createFactory()->create($this->getPost(Schema::geoCoordinates()->latitude(56.04)->longitude(12.69)));
+
+        static::assertSame('Excerpt of 7 in 20 words', $pin['tooltip']['excerpt']);
     }
 
     #[TestDox('creates no pin when the place has no coordinates')]
@@ -50,13 +58,17 @@ class PinFactoryTest extends TestCase
 
     private function createFactory(): PinFactory
     {
-        return new PinFactory(new FakeWpService(['__' => static fn(string $text) => $text]));
+        return new PinFactory(
+            new FakeWpService(['__' => static fn(string $text) => $text]),
+            static fn(PostObjectInterface $post, int $nbrOfWords) => "Excerpt of {$post->getId()} in {$nbrOfWords} words"
+        );
     }
 
     private function getPost(mixed $geo): PostObjectInterface
     {
         $post = $this->createStub(PostObjectInterface::class);
         $post->method('getSchemaProperty')->willReturnCallback(static fn(string $property) => $property === 'geo' ? $geo : null);
+        $post->method('getId')->willReturn(7);
         $post->method('getTitle')->willReturn('Library');
         $post->method('getPermalink')->willReturn('https://site.example/library/');
 
