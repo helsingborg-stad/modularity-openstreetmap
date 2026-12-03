@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ModularityOpenStreetMap\Api\Place;
 
+use Closure;
 use Municipio\PostObject\PostObjectInterface;
 use Municipio\Schema\GeoCoordinates;
 use WpService\Contracts\__;
@@ -13,8 +14,14 @@ use WpService\Contracts\__;
  */
 class PinFactory
 {
+    private const TOOLTIP_EXCERPT_WORD_COUNT = 20;
+
+    /**
+     * @param Closure $getExcerpt fn(PostObjectInterface $post, int $nbrOfWords): string
+     */
     public function __construct(
         private __ $wpService,
+        private Closure $getExcerpt,
     ) {}
 
     /**
@@ -40,7 +47,7 @@ class PinFactory
             'lng' => (float) $lng,
             'tooltip' => [
                 'title' => $post->getTitle(),
-                'excerpt' => '',
+                'excerpt' => ($this->getExcerpt)($post, self::TOOLTIP_EXCERPT_WORD_COUNT),
                 'url' => $post->getPermalink(),
                 'directions' => [
                     'url' => $this->getDirectionsUrl((float) $lat, (float) $lng),

@@ -88,7 +88,7 @@ class PlaceFactoryTest extends TestCase
             $getPlaceInfo ?? static fn() => [],
             $getPlaceActions ?? static fn() => [],
             $callToActionItemsResolver,
-            new PinFactory(new FakeWpService(['__' => static fn(string $text) => $text]))
+            new PinFactory(new FakeWpService(['__' => static fn(string $text) => $text]), static fn() => '')
         );
     }
 
