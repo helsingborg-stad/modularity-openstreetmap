@@ -7,6 +7,7 @@ namespace ModularityOpenStreetMap\Api\Place;
 use Closure;
 use Municipio\PostObject\PostObjectInterface;
 use WpService\Contracts\__;
+use WpService\Contracts\EscAttr;
 
 /**
  * Renders a place as the html of a map list item and its modal.
@@ -18,7 +19,7 @@ class PlaceHtmlRenderer
      */
     public function __construct(
         private Closure $renderView,
-        private __ $wpService,
+        private __&EscAttr $wpService,
     ) {}
 
     public function render(PostObjectInterface $post, Place $place): string
@@ -26,7 +27,7 @@ class PlaceHtmlRenderer
         return ($this->renderView)('html', [
             'place' => $post,
             'placeData' => $place,
-            'filterAttributes' => $this->getFilterAttributes($place),
+            'itemAttributes' => $this->getItemAttributes($post, $place),
             'lang' => [
                 'bookHere' => $this->wpService->__('Book here', 'modularity-open-street-map'),
             ],
@@ -34,16 +35,24 @@ class PlaceHtmlRenderer
     }
 
     /**
-     * The attributes the frontend filters the place by, e.g. ' osm-filter-item-category=library,books'.
+     * The escaped attributes the frontend filters and sorts the place by,
+     * e.g. 'data-js-filter-item osm-filter-item-category="library,books" data-js-sort-item="Library"'.
      */
-    private function getFilterAttributes(Place $place): string
+    private function getItemAttributes(PostObjectInterface $post, Place $place): string
     {
-        $attributes = '';
+        $attributes = ['data-js-filter-item'];
 
         foreach ($place->filterValues as $taxonomy => $slugs) {
-            $attributes .= ' osm-filter-item-' . $taxonomy . '=' . implode(',', $slugs);
+            $attributes[] = $this->createAttribute('osm-filter-item-' . $taxonomy, implode(',', $slugs));
         }
 
-        return $attributes;
+        $attributes[] = $this->createAttribute('data-js-sort-item', $post->getTitle());
+
+        return implode(' ', $attributes);
+    }
+
+    private function createAttribute(string $name, string $value): string
+    {
+        return $this->wpService->escAttr($name) . '="' . $this->wpService->escAttr($value) . '"';
     }
 }
