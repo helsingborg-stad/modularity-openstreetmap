@@ -6,8 +6,8 @@
     'attributeList' => [
         'role' => 'dialog',
         'aria-hidden' => 'true',
-        'aria-labelledby' => 'osm-' . $place->id . '-title',
-        'data-js-osm-full-post' => 'osm-' . $place->id
+        'aria-labelledby' => 'osm-' . $place->getId() . '-title',
+        'data-js-osm-full-post' => 'osm-' . $place->getId()
     ]
 ])
     @include('partials.hero')
@@ -18,7 +18,7 @@
     ])
         @paper([
             'attributeList' => [
-                'style' => !empty($place->featuredImage['src']) ? 'transform:translateY(calc(max(-50%, -50px)))' : 'margin-top: 32px'
+                'style' => $place->getImage(1080) !== null ? 'transform:translateY(calc(max(-50%, -50px)))' : 'margin-top: 32px'
             ],
             'classList' => ['u-padding--6']
         ])

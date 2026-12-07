@@ -1,4 +1,4 @@
-<div class="modularity-openstreetmap__posts" data-js-filter-item {{$place->osmFilterValues}} data-js-sort-item={{$place->postTitle}}>
+<div class="modularity-openstreetmap__posts" {!! $itemAttributes !!}>
     @include('collection')
     @include('modal')
 </div>

@@ -10,9 +10,9 @@
         'o-layout-grid--order-3'
     ]
 ])
-    @if (!empty($place->placeInfo))
+    @if (!empty($placeData->placeInfo))
         @listing([
-            'list' => $place->placeInfo,
+            'list' => $placeData->placeInfo,
             'icon' => false,
             'classList' => [
                 'unlist',
@@ -22,8 +22,8 @@
         @endlisting
     @endif
 
-    @if (!empty($place->placeActions))
-        @foreach ($place->placeActions as $action)
+    @if (!empty($placeData->placeActions))
+        @foreach ($placeData->placeActions as $action)
             @button($action)
             @endbutton
         @endforeach
