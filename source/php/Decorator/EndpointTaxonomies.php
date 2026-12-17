@@ -11,7 +11,7 @@ class EndpointTaxonomies implements EndpointDecoratorInterface
 
     public function decorate(string $endpoint, array $fields): string
     {
-        $termsToShow = $fields['mod_osm_terms_to_show'];
+        $termsToShow = $fields['mod_osm_terms_to_show'] ?? [];
 
         if (empty($termsToShow)) {
             return $endpoint;

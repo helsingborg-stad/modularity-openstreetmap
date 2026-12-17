@@ -65,7 +65,7 @@ class OpenStreetMap extends \Modularity\Module
      */
     public function data(): array
     {
-        $fields = get_fields($this->ID);
+        $fields = $this->getFields();
         $data['ID'] = !empty($this->ID) ? $this->ID : uniqid();
 
         $data['attributeList'] = [
